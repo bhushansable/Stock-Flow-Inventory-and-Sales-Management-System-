@@ -1,18 +1,4 @@
 
-# import sqlite3
-
-# DB = "inventory_sales_data.db"
-
-# with sqlite3.connect(DB) as conn:
-#     cursor = conn.cursor()
-
-#     cursor.execute("SELECT * FROM purchase_item")
-
-#     re = cursor.fetchall()
-
-#     print(re)
-
-
 
 import sqlite3
 
@@ -434,10 +420,10 @@ def view_purchase_item():
                           purchase_item.sub_total
 
                     FROM purchase_item
-                    JOIN supplier
+                    LEFT JOIN supplier
                     ON purchase_item.supplier_id = supplier.id
 
-                    JOIN product
+                    LEFT JOIN product
                     ON purchase_item.product_id= product.id
 
 
@@ -559,10 +545,10 @@ def view_sales_item():
                           sales_item.sub_total
 
                     FROM sales_item
-                    JOIN customer
+                    LEFT JOIN customer
                     ON sales_item.customer_id = customer.id
 
-                    JOIN product
+                    LEFT JOIN product
                     ON sales_item.product_id= product.id
 
 
