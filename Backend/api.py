@@ -88,17 +88,14 @@ def view_supplier():
                 "name" : row[1],
                 "email" : row[2],
                 "address" : row[3],
-                "phone no" : row[4]
+                "phone_no" : row[4]
             })
 
 
             return result
 
     else:
-        return{
-            "there is no supplier "
-        }
-        
+        return None
 
 
 
@@ -212,9 +209,7 @@ def view_product():
         return products
 
     else:
-        return{
-            "there is no product"
-        }
+        return none
 
 @app.delete("/product/{product_id}")
 def delete_product_id( product_id : int):
@@ -255,9 +250,7 @@ def get__categories():
         return result
 
     else:
-         return{
-              "there is no categories"
-         }
+         return None
 
 @app.delete("/categories/{categories_id}")
 def delete_categories_id(categories_id : int):
@@ -322,9 +315,8 @@ def get_purchase_item():
          return product
 
     else:
-         return{
-              "there is purchase no iteam"
-         }
+         return 0
+
 
 @app.delete("/purchase_item/{purchase_item_id}")
 def purchase_item_delete(purchase_item_id : int):
@@ -383,9 +375,7 @@ def get_sales_item():
          return product
 
     else:
-         return{
-              "there is no sales_iteam"
-         }
+         return 0 
 
 @app.delete("/sales_item/{sales_item_id}")
 def sales_item_delete(sales_item_id : int):

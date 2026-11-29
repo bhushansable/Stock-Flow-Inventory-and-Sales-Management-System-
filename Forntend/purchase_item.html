@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock-Flow | Supplier</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="banner">
+        <h1>Stock-Flow</h1>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main">
+
+        <!-- Sidebar -->
+        <aside id="left_box">
+            <ul id="inner_section">
+                <li class="same">
+                    <a href="dashboard.html">Dashboard</a>
+                </li>
+
+                <li class="same">
+                    <a href="product.html">Product</a>
+                </li>
+
+                <li class="same ">
+                    <a href="categories.html">Categories</a>
+                </li>
+            
+                <li class="same ">
+                    <a href="Supplier.html">Supplier</a>
+                </li>
+
+                <li class="same active">
+                    <a href="purchase_item.html">Purchase Item</a>
+                </li>
+
+            </ul>
+        </aside>
+
+        <!-- Right Content -->
+        <div id="right_box">
+
+            <h2 class="page_title">Purchase Item</h2>
+
+            <div class="purchase_item_table">
+
+                <!-- Table Header -->
+                <div id="section_banner" class="purchase_item_row header_row">
+                    <form id="purchase_item">
+                        <label for="purchase_item_supplier_name">Suppier Name</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_supplier_name"
+                        placeholder="xyz trader"
+                        required
+                        >
+
+                        <label for="purchase_item_supplier_email">Suppier Email</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_supplier_email"
+                        placeholder="xyz@gamil.com"
+                        required
+                        >
+
+                        <label for="purchase_item_supplier_address">Suppier Address</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_supplier_address"
+                        placeholder="city name "
+                        required
+                        >
+
+                        <label for="purchase_item_supplier_phone_no">Suppier Phone no</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_supplier_phone_no"
+                        placeholder="12345678.."
+                        required
+                        >
+
+                        <label for="purchase_item_categories_name">Categories Name</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_categories_name"
+                        placeholder="vegtable"
+                        required
+                        >
+
+                        <label for="purchase_item_product_name">Product Name</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_product_name"
+                        placeholder="xyz..."
+                        required
+                        >
+
+                        <label for="purchase_item_product_price">Product Price</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_product_price"
+                        placeholder="500"
+                        required
+                        >
+
+                        <label for="purchase_item_purchase_date">Purchase Date</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_purchase_date"
+                        placeholder="10 OCt 2026"
+                        required
+                        >
+
+                        <label for="purchase_item_qty">Purchase Qty</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_qty"
+                        placeholder="10"
+                        required
+                        >
+
+                        <label for="purchase_item_unit_cost">Purchase Unit Cost</label>
+                        <input 
+                        type="text"
+                        id="purchase_item_unit_cost"
+                        placeholder="500"
+                        required
+                        >
+
+                        <button id="purchase_item_btn" type="submit">ADD PURCHASE</button>
+                    </form>
+                </div>
+        
+            </div>
+
+        </div>
+
+    </main>
+<script src="main.js"></script>
+</body>
+</html>
