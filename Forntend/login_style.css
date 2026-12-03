@@ -1,0 +1,151 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Page background */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #e0eaff, #f4f7fb);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    color: #1e293b;
+}
+
+
+#Delete_but{ flex: 1;
+    background: none;
+    background: transparent;
+    color: #edeff1ce;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    margin-top: 20px;
+    background-color: #1d4ed8;
+}
+
+/* Main container */
+.login_container {
+    width: 100%;
+    max-width: 420px;
+    background-color: #ffffff;
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+}
+
+header{
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1{
+    font-size: 45px;
+    color: #2563eb;
+    margin-bottom: 70px;
+    
+}
+
+header h2{
+      color: #64748b;
+      font-size: 18px;
+      margin-bottom: 50px;
+      
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    margin-bottom: 28px;
+}
+
+.tabs button {
+    flex: 1;
+    background: none;
+    background: transparent;
+    color: #64748b;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+
+}
+
+.tabs button.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+form h2{
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+form > p{
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+label{
+    font-size: 14px;
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+input{
+     width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+
+form button[type="submit"] {
+    width: 100%;
+    padding: 13px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+form button[type="submit"]:hover {
+    background-color: #1d4ed8;
+}
+
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}

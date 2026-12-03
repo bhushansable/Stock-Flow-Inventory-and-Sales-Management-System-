@@ -43,7 +43,7 @@ def verify_user(email,password):
           cursor = conn.cursor()
 
           cursor.execute(''' 
-                        SELECT email , password FROM user
+                        SELECT id,email , password FROM user
                         WHERE email = ? AND password = ?
                         ''',(email,password)
                         )
@@ -51,10 +51,13 @@ def verify_user(email,password):
           result = cursor.fetchone()
 
           if result:
-               return result[0]
+            return {
+                "id": result[0],
+                "name": result[1],
+                "email": result[2]
+            }
 
-          else:
-               None
+          return None
 
 
 
@@ -65,51 +68,37 @@ cursor.execute('''
                 name VARCHAR(50) NOT NULL,
                 email TEXT NOT NULL,
                 address VARCHAR(100),
-                phone_no INTEGER NOT NULL
+                phone_no INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+
+                FOREIGN KEY(user_id) REFERENCES user(id)
                 )
                  ''')
 
 
-def add_supplier(name,email,address,phone_no):
+def get_supplier(user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM supplier
+            WHERE user_id = ?
+        """, (user_id,))
 
-          cursor.execute('''
-                        INSERT INTO supplier (name,email,address,phone_no)
-                        VALUES (?,?,?,?)
-                         ''',(name,email,address,phone_no)
-                         )
-
-          conn.commit()      
+        return cursor.fetchall()
 
 
-def get_supplier():
+def delete_supplier(supplier_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-     with sqlite3.connect(DB) as conn :
-          cursor = conn.cursor()
+        cursor.execute("""
+            DELETE FROM supplier
+            WHERE id = ? AND user_id = ?
+        """, (supplier_id, user_id))
 
-          cursor.execute('''
-                        SELECT * FROM supplier
-                         ''')
-
-          return cursor.fetchall()
-
-         
-
-
-def delete_supplier(supplier_id):
-
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                         DELETE  FROM supplier
-                         WHERE id = ?
-                          ''',(supplier_id,)
-                          )
-     
-
+        conn.commit()
+        return cursor.rowcount > 0
      
 
 # customer table
@@ -118,49 +107,38 @@ cursor.execute('''
                 id INTEGER PRIMARY KEY,
                 name VARCHAR(50) NOT NULL,
                 address VARCHAR(100),
-                phone_no TEXT NOT NULL
+                phone_no TEXT NOT NULL,
+                user_id INTEGER NOT NULL,
+                
+                FOREIGN KEY(user_id) REFERENCES user(id)
                 )
                  ''')
 
 
-def add_customer(name,address,phone_no):
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+def get_customer(user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-          cursor.execute( ''' 
-                        INSERT INTO customer (name,address,phone_no)
-                        VALUES (?,?,?)
-                        ''',(name,address,phone_no)
-                        )
+        cursor.execute("""
+            SELECT * FROM customer
+            WHERE user_id = ?
+        """, (user_id,))
 
-          conn.commit()
+        return cursor.fetchall()
 
 
-def get_customer():
+def delete_customer(customer_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+        cursor.execute("""
+            DELETE FROM customer
+            WHERE id = ? AND user_id = ?
+        """, (customer_id, user_id))
 
-          cursor.execute(''' 
-                        SELECT * FROM customer                      
-                         ''')
-
-          return cursor.fetchall()
-
-               
-
-def delete_customer(customer_id):
-
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                         DELETE  FROM customer
-                         WHERE id = ?
-                          ''',(customer_id,)
-                          )
-
+        conn.commit()
+        return cursor.rowcount > 0
 
 # product table
 cursor.execute('''
@@ -172,119 +150,86 @@ cursor.execute('''
                 selling_price INTEGER,
                 buying_price INTEGER,
                 categories_id INTEGER,
-                FOREIGN KEY ( categories_id ) REFERENCES categories(id)
+                user_id INTEGER NOT NULL,
+                FOREIGN KEY ( categories_id ) REFERENCES categories(id),
+                FOREIGN KEY(user_id) REFERENCES user(id)
                 )
                  ''')
 
-def add_product(product_name, price, qty, selling_price, buying_price, categories_id):
-
-    with sqlite3.connect(DB) as conn:
-        cursor = conn.cursor()
-
-        cursor.execute("""
-            INSERT INTO product (
-                product_name,
-                price,
-                qty,
-                selling_price,
-                buying_price,
-                categories_id
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            product_name,
-            price,
-            qty,
-            selling_price,
-            buying_price,
-            categories_id
-        ))
-
-        conn.commit()
-     
 
 
-
-def get_product():
-     
+def get_product(user_id):
     with sqlite3.connect(DB) as conn:
         cursor = conn.cursor()
 
         cursor.execute("""
             SELECT
-              product.id,
-              product.product_name,
-              product.price,
-              product.qty,
-              product.selling_price,
-              product.buying_price,
-              categories.categories_name 
-          FROM product
-          JOIN categories
-           ON product.categories_id = categories.id
-        """)
+                product.id,
+                product.product_name,
+                product.price,
+                product.qty,
+                product.selling_price,
+                product.buying_price,
+                categories.categories_name
+            FROM product
+            JOIN categories
+                ON product.categories_id = categories.id
+                AND categories.user_id = product.user_id
+            WHERE product.user_id = ?
+        """, (user_id,))
 
         return cursor.fetchall()
 
 
-def delete_product(product_id):
+def delete_product(product_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+        cursor.execute("""
+            DELETE FROM product
+            WHERE id = ? AND user_id = ?
+        """, (product_id, user_id))
 
-          cursor.execute('''
-                         DELETE  FROM product
-                         WHERE id = ?
-                          ''',(product_id,)
-                          )
-     
+        conn.commit()
+        return cursor.rowcount > 0
      
 
 # categories table
 cursor.execute('''
                 CREATE TABLE IF NOT EXISTS categories(
                 id INTEGER PRIMARY KEY,
-                categories_name VARCHAR(50)
+                categories_name VARCHAR(50),
+                user_id INTEGER NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES user(id)
                 )
                  ''')
 
-def add_categories(categories_name):
-
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                        INSERT INTO categories (categories_name)
-                        VALUES (?)
-                         ''',(categories_name,))
-
-          conn.commit()
-
-def get_categories():
-
-      with sqlite3.connect(DB) as conn:
-               cursor = conn.cursor()
-
-               cursor.execute('''
-                             SELECT * FROM categories      
-                             ''')
-
-               return cursor.fetchall()
 
 
+def get_categories(user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-def delete_categories(categories_id):
+        cursor.execute("""
+            SELECT * FROM categories
+            WHERE user_id = ?
+        """, (user_id,))
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                         DELETE  FROM categories  
-                         WHERE id = ?
-                          ''',(categories_id,)
-                          )
+        return cursor.fetchall()
 
 
+def delete_categories(categories_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            DELETE FROM categories
+            WHERE id = ? AND user_id = ?
+        """, (categories_id, user_id))
+
+        conn.commit()
+        return cursor.rowcount > 0
+    
 #purchase_item
 
 
@@ -297,151 +242,156 @@ cursor.execute("""
         qty INTEGER NOT NULL CHECK(qty > 0),
         unit_cost INTEGER NOT NULL CHECK(unit_cost >= 0),
         sub_total INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+                        
         
 
         FOREIGN KEY (supplier_id) REFERENCES supplier(id),
-        FOREIGN KEY (product_id) REFERENCES product(id)
+        FOREIGN KEY (product_id) REFERENCES product(id),
+        FOREIGN KEY(user_id) REFERENCES user(id)
 )
 """)
 
 
-def purchase_item(name,email,address,phone_no,categories_name,product_name,price ,purchase_date,qty,unit_cost):
+def purchase_item(user_id, name, email, address, phone_no,
+                  categories_name, product_name, price,
+                  purchase_date, qty, unit_cost):
 
-     sub_total = qty * unit_cost
+    sub_total = qty * unit_cost
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-          cursor.execute("""
-                         SELECT id FROM supplier
-                         WHERE name = ?
-                        """, (name,))
+        # 1. Find supplier for this user
+        cursor.execute("""
+            SELECT id FROM supplier
+            WHERE name = ? AND user_id = ?
+        """, (name, user_id))
 
-          supplier_data = cursor.fetchone()
+        supplier_data = cursor.fetchone()
 
-          if supplier_data:
-               supplier_id = supplier_data[0]
+        if supplier_data:
+            supplier_id = supplier_data[0]
 
-          else:
-                cursor.execute("""
-                               INSERT INTO supplier (name, email, address, phone_no)
-                               VALUES (?,?,?,?)
-                          """, (name, email, address, phone_no))
+        else:
+            cursor.execute("""
+                INSERT INTO supplier
+                (name, email, address, phone_no, user_id)
+                VALUES (?, ?, ?, ?, ?)
+            """, (name, email, address, phone_no, user_id))
 
-                supplier_id = cursor.lastrowid
+            supplier_id = cursor.lastrowid
 
+        # 2. Find category for this user
+        cursor.execute("""
+            SELECT id FROM categories
+            WHERE categories_name = ? AND user_id = ?
+        """, (categories_name, user_id))
 
+        categories_data = cursor.fetchone()
 
-          cursor.execute("""
-                          SELECT id FROM categories
-                           WHERE categories_name = ?
-                         """, (categories_name,))
+        if categories_data:
+            categories_id = categories_data[0]
 
-          categories_data = cursor.fetchone()
+        else:
+            cursor.execute("""
+                INSERT INTO categories
+                (categories_name, user_id)
+                VALUES (?, ?)
+            """, (categories_name, user_id))
 
-          if categories_data:
-               categories_id = categories_data[0]
+            categories_id = cursor.lastrowid
 
-          else:
-               cursor.execute('''
-                         INSERT INTO categories (categories_name)
-                          VALUES (?)
-                            ''',(categories_name,))
+        # 3. Find product for this user
+        cursor.execute("""
+            SELECT id FROM product
+            WHERE product_name = ? AND user_id = ?
+        """, (product_name, user_id))
 
-               categories_id = cursor.lastrowid
-          
+        product_data = cursor.fetchone()
 
+        if product_data:
+            product_id = product_data[0]
 
-          cursor.execute("""
-                          SELECT id FROM product
-                           WHERE product_name = ?
-                         """, (product_name,))
+            cursor.execute("""
+                UPDATE product
+                SET qty = qty + ?
+                WHERE id = ? AND user_id = ?
+            """, (qty, product_id, user_id))
 
-          product_data = cursor.fetchone()
+        else:
+            cursor.execute("""
+                INSERT INTO product
+                (product_name, price, qty, categories_id, user_id)
+                VALUES (?, ?, ?, ?, ?)
+            """, (product_name, price, qty, categories_id, user_id))
 
-          if product_data:
+            product_id = cursor.lastrowid
 
-               product_id = product_data[0]
+        # 4. Insert purchase record
+        cursor.execute("""
+            INSERT INTO purchase_item
+            (supplier_id, product_id, purchase_date,
+             qty, unit_cost, sub_total, user_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            supplier_id, product_id, purchase_date,
+            qty, unit_cost, sub_total, user_id
+        ))
 
-               cursor.execute(''' 
-                        UPDATE product
-                        SET qty = qty + ?
-                        WHERE id = ?
-                          ''',(qty,product_id))
-               
+        # 5. Update product prices
+        cursor.execute("""
+            UPDATE product
+            SET buying_price = ?, selling_price = ?
+            WHERE id = ? AND user_id = ?
+        """, (unit_cost, unit_cost + 5, product_id, user_id))
 
-               
-          else:
-               cursor.execute('''
-                      INSERT INTO product(product_name,price,qty,categories_id )
-                      VALUES (?,?,?,?)''', (product_name,price,qty,categories_id)
-                      )
-
-               product_id = cursor.lastrowid
-
-
-
-          cursor.execute(''' 
-                         INSERT INTO purchase_item(supplier_id ,product_id,purchase_date,qty,unit_cost,sub_total)
-                          VALUES (?,?,?,?,?,?)
-                         ''',(supplier_id ,product_id,purchase_date,qty,unit_cost,sub_total)
-                         )
-          
-          cursor.execute(''' 
-                          UPDATE product
-                          SET buying_price = ?
-                          WHERE id = ?
-                            ''',(sub_total,product_id))
-
-          cursor.execute(''' 
-                        UPDATE product
-                        SET  selling_price = 5 + ?
-                        WHERE id = ?
-                          ''',(unit_cost,product_id)
-                          )
-
-          conn.commit()
+        conn.commit()
          
 
 
 
-def view_purchase_item():
+def view_purchase_item(user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-          cursor.execute('''
-                    SELECT
-                          purchase_item.id,
-                          supplier.name,
-                          product.product_name,
-                          purchase_item.purchase_date,
-                          purchase_item.qty,
-                          purchase_item.unit_cost,
-                          purchase_item.sub_total
+        cursor.execute("""
+            SELECT
+                purchase_item.id,
+                supplier.name,
+                product.product_name,
+                purchase_item.purchase_date,
+                purchase_item.qty,
+                purchase_item.unit_cost,
+                purchase_item.sub_total
 
-                    FROM purchase_item
-                    LEFT JOIN supplier
-                    ON purchase_item.supplier_id = supplier.id
+            FROM purchase_item
 
-                    LEFT JOIN product
-                    ON purchase_item.product_id= product.id
+            LEFT JOIN supplier
+                ON purchase_item.supplier_id = supplier.id
+                AND supplier.user_id = purchase_item.user_id
+
+            LEFT JOIN product
+                ON purchase_item.product_id = product.id
+                AND product.user_id = purchase_item.user_id
+
+            WHERE purchase_item.user_id = ?
+        """, (user_id,))
+
+        return cursor.fetchall()
 
 
-                          ''')
+def delete_purchase_item(purchase_item_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-          return cursor.fetchall()
+        cursor.execute("""
+            DELETE FROM purchase_item
+            WHERE id = ? AND user_id = ?
+        """, (purchase_item_id, user_id))
 
-
-def delete_purchase_item(purchase_item_id):
-
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                         DELETE  FROM purchase_item  
-                         WHERE id = ?
-                          ''',(purchase_item_id,)
-                          )
+        conn.commit()
+        return cursor.rowcount > 0
           
 
 cursor.execute("""
@@ -453,123 +403,140 @@ cursor.execute("""
         qty INTEGER NOT NULL CHECK(qty > 0),
         unit_cost INTEGER NOT NULL CHECK(unit_cost >= 0),
         sub_total INTEGER NOT NULL,
+        trascation_method TEXT,
+        user_id INTEGER NOT NULL,
+
         
 
         FOREIGN KEY (customer_id) REFERENCES customer(id),
-        FOREIGN KEY (product_id) REFERENCES product(id)
+        FOREIGN KEY (product_id) REFERENCES product(id),
+        FOREIGN KEY(user_id) REFERENCES user(id)
 )
 """)
 
 
 
 
-def sales_item(name,address,phone_no,product_name,sale_date,qty):
+def sales_item(user_id, name, address, phone_no,
+               product_name, sale_date, qty ,trascation_method):
 
-     if qty <= 0:
-       return "Quantity must be greater than 0"
-     
+    if qty <= 0:
+        return "Quantity must be greater than 0"
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-          cursor.execute("""
-                         SELECT id FROM customer
-                         WHERE name = ?
-                        """, (name,))
+        # 1. Find customer for this user
+        cursor.execute("""
+            SELECT id FROM customer
+            WHERE name = ? AND user_id = ?
+        """, (name, user_id))
 
-          customer_data = cursor.fetchone()
+        customer_data = cursor.fetchone()
 
-          if customer_data:
-               customer_id = customer_data[0]
+        if customer_data:
+            customer_id = customer_data[0]
 
-          else:
-                cursor.execute("""
-                               INSERT INTO customer (name, address, phone_no)
-                               VALUES (?,?,?)
-                          """, (name,  address, phone_no))
+        else:
+            cursor.execute("""
+                INSERT INTO customer
+                (name, address, phone_no, user_id)
+                VALUES (?, ?, ?, ?)
+            """, (name, address, phone_no, user_id))
 
-                customer_id = cursor.lastrowid
+            customer_id = cursor.lastrowid
 
+        # 2. Find product for this user
+        cursor.execute("""
+            SELECT id, qty, selling_price
+            FROM product
+            WHERE product_name = ? AND user_id = ?
+        """, (product_name, user_id))
 
-          cursor.execute("""
-                          SELECT id,qty,selling_price FROM product
-                           WHERE product_name = ?
-                         """, (product_name,))
+        product_data = cursor.fetchone()
 
-          product_data = cursor.fetchone()
-
-          if not product_data:
+        if not product_data:
             return "This product is not available"
 
-          product_id = product_data[0]
-          available_qty = product_data[1]
-          selling_price_ = product_data[2]
+        product_id = product_data[0]
+        available_qty = product_data[1]
+        selling_price_ = product_data[2]
 
-        # Check stock
-          if available_qty < qty:
+        # 3. Check stock
+        if available_qty < qty:
             return f"Insufficient stock. Available quantity: {available_qty}"
 
-        # Deduct stock
-          cursor.execute("""
+        # 4. Calculate total
+        unit_cost = selling_price_
+        sub_total = qty * unit_cost
+
+        # 5. Deduct stock
+        cursor.execute("""
             UPDATE product
             SET qty = qty - ?
-            WHERE id = ?
-        """, (qty, product_id))
+            WHERE id = ? AND user_id = ?
+        """, (qty, product_id, user_id))
 
-          unit_cost = selling_price_
-          sub_total = qty * unit_cost
+        # 6. Insert sales record
+        cursor.execute("""
+            INSERT INTO sales_item
+            (customer_id, product_id, sale_date,
+             qty, unit_cost, sub_total, trascation_method, user_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            customer_id, product_id, sale_date,
+            qty, unit_cost, sub_total, trascation_method , user_id
+        ))
 
-          cursor.execute(''' 
-                         INSERT INTO sales_item(customer_id ,product_id,sale_date,qty,unit_cost,sub_total)
-                          VALUES (?,?,?,?,?,?)
-                         ''',(customer_id ,product_id,sale_date,qty,unit_cost,sub_total)
-                         )
+        conn.commit()
 
+        return "Sale added successfully"
 
+    
 
+def view_sales_item(user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
-def view_sales_item():
+        cursor.execute("""
+            SELECT
+                sales_item.id,
+                customer.name,
+                customer.address,
+                customer.phone_no,
+                product.product_name,
+                sales_item.sale_date,
+                sales_item.qty,
+                sales_item.unit_cost,
+                sales_item.sub_total
 
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-          cursor.execute('''
-                    SELECT
-                          sales_item.id,
-                          customer.name,
-                          customer.address,
-                          customer.phone_no,
-                          product.product_name,
-                          sales_item.sale_date,
-                          sales_item.qty,
-                          sales_item.unit_cost,
-                          sales_item.sub_total
+            FROM sales_item
 
-                    FROM sales_item
-                    LEFT JOIN customer
-                    ON sales_item.customer_id = customer.id
+            LEFT JOIN customer
+                ON sales_item.customer_id = customer.id
+                AND customer.user_id = sales_item.user_id
 
-                    LEFT JOIN product
-                    ON sales_item.product_id= product.id
+            LEFT JOIN product
+                ON sales_item.product_id = product.id
+                AND product.user_id = sales_item.user_id
 
+            WHERE sales_item.user_id = ?
+        """, (user_id,))
 
-                          ''')
-
-          return cursor.fetchall()
-
-
-def delete_sales_item(sales_item_id):
-
-     with sqlite3.connect(DB) as conn:
-          cursor = conn.cursor()
-
-          cursor.execute('''
-                         DELETE  FROM sales_item  
-                         WHERE id = ?
-                          ''',(sales_item_id,)
-                          )
+        return cursor.fetchall()
 
 
+def delete_sales_item(sales_item_id, user_id):
+    with sqlite3.connect(DB) as conn:
+        cursor = conn.cursor()
 
+        cursor.execute("""
+            DELETE FROM sales_item
+            WHERE id = ? AND user_id = ?
+        """, (sales_item_id, user_id))
+
+        conn.commit()
+        return cursor.rowcount > 0
 
      
 

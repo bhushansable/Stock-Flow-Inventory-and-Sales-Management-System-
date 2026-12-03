@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock-Flow | Sales Item</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="banner">
+        <h1>Stock-Flow</h1>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main">
+
+        <!-- Sidebar -->
+        <aside id="left_box">
+            <ul id="inner_section">
+                <li class="same">
+                    <a href="dashboard.html">Dashboard</a>
+                </li>
+
+                <li class="same">
+                    <a href="product.html">Product</a>
+                </li>
+
+                <li class="same ">
+                    <a href="categories.html">Categories</a>
+                </li>
+            
+                <li class="same ">
+                    <a href="Supplier.html">Supplier</a>
+                </li>
+
+                <li class="same ">
+                    <a href="purchase_item.html">Purchase Item</a>
+                </li>
+                <li class="same ">
+                    <a href="purchase.html">Purchase </a>
+                </li>
+
+                <li class="same active ">
+                    <a href="sales_item.html">Sales Item </a>
+                </li>
+
+                <li class="same  ">
+                    <a href="sales.html">Sales  </a>
+                </li>
+
+                <li class="same  ">
+                    <a href="customer.html">Customer  </a>
+                </li>
+
+            </ul>
+        </aside>
+
+        <!-- Right Content -->
+        <div id="right_box">
+
+            <h2 class="page_title">Sales Item</h2>
+
+            <div class="sales_item_table">
+
+                <!-- Table Header -->
+                <div id="section_banner" class="sales_item_row header_row">
+                    <form id="sales_item">
+                        <label for="sales_item_customer_name">Customer Name</label>
+                        <input 
+                        type="text"
+                        id="sales_item_customer_name"
+                        placeholder="xyz trader"
+                        required
+                        >
+
+                        <label for="sales_item_customer_address">Customer Address</label>
+                        <input 
+                        type="text"
+                        id="sales_item_customer_address"
+                        placeholder="city name "
+                        required
+                        >
+
+                        <label for="sales_item_customer_phone_no">Customer Phone no</label>
+                        <input 
+                        type="text"
+                        id="sales_item_customer_phone_no"
+                        placeholder="12345678.."
+                        required
+                        >
+
+                        <label for="sales_item_product_name">Product Name</label>
+                        <input 
+                        type="text"
+                        id="sales_item_product_name"
+                        placeholder="xyz..."
+                        required
+                        >
+
+                        <label for="sales_item_sale_date">Sales Date</label>
+                        <input 
+                        type="text"
+                        id="sales_item_sale_date"
+                        placeholder="10 OCt 2026"
+                        required
+                        >
+
+                        <label for="sales_item_qty">Sales Qty</label>
+                        <input 
+                        type="text"
+                        id="sales_item_qty"
+                        placeholder="10"
+                        required
+                        >
+                        
+                        <label for="sales_item_trascation_method">Transaction Method</label>
+                        <input 
+                        type="text"
+                        id="sales_item_trascation_method"
+                        placeholder="Cash, Credit, etc."
+                        required
+                        >
+
+                        <button id="sales_item_btn" type="submit">ADD SALES</button>
+                    </form>
+                </div>
+        
+            </div>
+
+        </div>
+
+    </main>
+<script src="main.js"></script>
+</body>
+</html>
