@@ -71,16 +71,7 @@ class Supplier(BaseModel):
     phone_no: int
 
 
-@app.post("/supplier")
-def supplider(user: Supplier):
-    add_supplier(
-        user.user_id,
-        user.name,
-        user.email,
-        user.address,
-        user.phone_no
-    )
-    return {"message": "Supplier added successfully"}
+
 
 
 @app.get("/view_supplier")
@@ -119,16 +110,7 @@ class Customer(BaseModel):
     phone_no: int
 
 
-@app.post("/customer")
-def customer(user: Customer):
-    add_customer(
-        user.user_id,
-        user.name,
-        user.address,
-        user.phone_no
-    )
 
-    return {"message": "Customer added successfully"}
 
 
 @app.get("/view_customer")
@@ -171,19 +153,6 @@ class Product(BaseModel):
     categories_id: int
 
 
-@app.post("/product")
-def product(user: Product):
-    add_product(
-        user.user_id,
-        user.product_name,
-        user.price,
-        user.qty,
-        user.selling_price,
-        user.buying_price,
-        user.categories_id
-    )
-
-    return {"message": "Product added successfully"}
 
 
 @app.get("/get_product")
@@ -222,14 +191,7 @@ class Categories(BaseModel):
     categories_name: str
 
 
-@app.post("/categories")
-def categories(user: Categories):
-    add_categories(
-        user.user_id,
-        user.categories_name
-    )
 
-    return {"message": "Category added successfully"}
 
 
 @app.get("/get_categories")
