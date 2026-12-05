@@ -14,34 +14,29 @@ if (!userID) {
 
 // Function to fetch product data
 async function get_product() {
-   try {
-    const respons = await fetch(`${Api}get_product?user_id=${userID}`);
+    try {
+        const response = await fetch(`${Api}get_product?user_id=${userID}`);
 
-    if(!respons.ok){
-        throw new Error("Faild to fecth Product Data")
+        if (!response.ok) {
+            throw new Error("Failed to fetch product data");
+        }
+
+        const data = await response.json();
+
+        const product_count = Array.isArray(data) ? data.length : 0;
+
+        const count = document.getElementById("product_count");
+
+        if (count) {
+            count.textContent = product_count;
+        }
+
+    } catch (error) {
+        Showmessage(error.message || "Failed to fetch product data");
     }
-
-    const data  = await respons.json()
-
-    let product_count = 0
-
-    if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
-    product_count = data.length;
-    }
-
-    const count = document.getElementById("product_count");
-
-    count.textContent = product_count
-
-
-    
-   } catch (error) {
-    Showmessage(error.message || "Faild to fecth product data")
-   } 
-    
 }
 
-get_product()
+get_product();
 
 
 // Function to fetch sales data
@@ -108,57 +103,78 @@ get_purchase()
 
 // Function to fetch product data and display it in a table
 
+
 async function product() {
-    const respons =  await fetch(`${Api}get_product?user_id=${userID}`);
-    
-    if(!respons.ok){
-        throw new Error("Faild to fecth Product data")
+    try {
+        const response = await fetch(
+            `${Api}get_product?user_id=${userID}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch product data");
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+
+        const product_table = document.querySelector(".product_table");
+
+        // Remove old product rows before rendering
+        product_table.querySelectorAll(".product_row:not(.header_row)")
+            .forEach(row => row.remove());
+
+        for (let item of data) {
+            const row = document.createElement("div");
+
+            row.className = "product_row";
+
+            row.innerHTML = `
+                <p>${item.product_name}</p>
+                <p>${item.qty}</p>
+                <p>${item.selling_price} Rs</p>
+                <div class="action">
+                    <button class="delete_btn" type="button">
+                        Deactivate
+                    </button>
+                </div>
+            `;
+
+            // Get button from the current row
+            const delete_btn = row.querySelector(".delete_btn");
+
+            delete_btn.addEventListener("click", async function () {
+                try {
+                    const response = await fetch(
+                        `${Api}product/${item.id}?user_id=${userID}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Failed to deactivate product");
+                    }
+
+                    row.remove();
+
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            // IMPORTANT: Add row to HTML
+            product_table.appendChild(row);
+        }
+
+    } catch (error) {
+        console.error(error);
+        Showmessage(error.message || "Failed to fetch product data");
     }
-
-    const data = await respons.json();
-
-    console.log(data);
-
-    const product_table = document.querySelector(".product_table");
-
-
-
-    for (let item of data) {
-    const row = document.createElement("div");
-
-    row.className = "product_row";
-
-    row.innerHTML = `
-        <p>${item.product_name}</p>
-        <p>${item.qty}</p>
-        <p>${item.selling_price} Rs</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
-    `;
-
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}product/${item.id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
-
-    
-
-    product_table.appendChild(row);
-
-    
 }
 
+product();
 
-}
-
-product()
 
 
 // Function to fetch category data and display it in a table
@@ -185,24 +201,9 @@ async function categories() {
 
     row.innerHTML = `
         <p>${item.categories}</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
+        
     `;
-
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}categories/${item.id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
-
     
-
     product_table.appendChild(row);
 
     
@@ -242,24 +243,10 @@ async function supplier() {
         <p>${item.email}</p>
         <p>${item.address}</p>
         <p>${item.phone_no}</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
     `;
 
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}supplier/${item.id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
 
     
-
     supplier_table.appendChild(row);
 
     
@@ -296,23 +283,8 @@ async function customer() {
         <p>${item.name}</p>
         <p>${item.address}</p>
         <p>${item.phone_no}</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
+        
     `;
-
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}customer/${item.id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
-
-    
 
     customer_table.appendChild(row);
 
@@ -413,22 +385,10 @@ async function purchase() {
         <p>${item.quantity}</p>
         <p>${item.unit_cost}</p>
         <p>${item.subtotal}</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
+       
     `;
 
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}purchase_item/${item.purchase_id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
-
+    
     
 
     purchase_table.appendChild(row);
@@ -539,22 +499,10 @@ async function sales() {
         <p>${item.unit_cost}</p>
         <p>${item.subtotal}</p>
         <p>${item.trascation_method}</p>
-        <div class="action">
-            <button class="delete_btn" type="button">Delete</button>
-        </div>
+        
     `;
 
-    const delete_btn = row.querySelector(".delete_btn");
-
-    delete_btn.addEventListener("click", async function(event) {
-    event.preventDefault();
-
-    const respons = await fetch(`${Api}sales_item/${item.sales_id}?user_id=${userID}`, {
-        method: "DELETE"
-    });
-
-    });
-
+    
     
 
     sales_table.appendChild(row);
