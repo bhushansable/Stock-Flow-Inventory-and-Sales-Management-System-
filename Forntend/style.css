@@ -310,8 +310,13 @@ button:focus-visible {
 }
 
 
-/* RESPONSIVE */
+
+/* =========================
+   TABLET RESPONSIVE
+========================= */
+
 @media (max-width: 900px) {
+
     #right_box {
         padding: 25px;
         gap: 20px;
@@ -324,22 +329,208 @@ button:focus-visible {
     #right_box {
         margin-left: 200px;
     }
+
+    .purchase_row {
+        min-width: 950px;
+    }
+
+    .sales_row {
+        min-width: 1200px;
+    }
 }
 
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
 @media (max-width: 600px) {
-    #left_box {
-        width: 150px;
-        padding: 15px 10px;
+
+    body {
+        overflow-x: hidden;
     }
 
-    #right_box {
-        margin-left: 150px;
-        padding: 15px;
+    /* HEADER */
+
+    #banner {
+        height: 65px;
+        padding-left: 15px;
     }
+
+    /* MAIN */
+
+    .main {
+        flex-direction: column;
+        padding-top: 65px;
+    }
+
+    /* SIDEBAR */
+
+    #left_box {
+        position: static;
+        width: 100%;
+        min-height: auto;
+        padding: 10px;
+    }
+
+    #inner_section {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .same {
+        margin-bottom: 0;
+        flex: 1 1 90px;
+    }
+
+    .same a {
+        text-align: center;
+        padding: 10px 5px;
+        font-size: 13px;
+    }
+
+    .same a:hover {
+        transform: none;
+    }
+
+    /* RIGHT CONTENT */
+
+    #right_box {
+        width: 100%;
+        margin-left: 0;
+        padding: 15px;
+        gap: 15px;
+    }
+
+    /* DASHBOARD CARDS */
 
     #total_product,
     #total_sales,
     #total_purchases {
         min-width: 100%;
+        padding: 20px;
     }
+
+    #total_product h2,
+    #total_sales h2,
+    #total_purchases h2 {
+        font-size: 18px;
+    }
+
+    #product_count,
+    #sales_count,
+    #purchase_count {
+        font-size: 25px;
+    }
+
+    /* PAGE TITLE */
+
+    .page_title {
+        font-size: 23px;
+        margin-bottom: 18px;
+    }
+
+    /* TABLE CONTAINERS */
+
+    .product_table,
+    .supplier_table,
+    .categories_table,
+    .customer_table,
+    .purchase_item_table,
+    .sales_item_table,
+    .purchase_table,
+    .sales_table {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .customer_table,
+    .sales_item_table,
+    .purchase_item_table {
+        height: auto;
+        max-height: 600px;
+    }
+
+    /* TABLE ROWS */
+
+    .categories_row,
+    .product_row {
+        min-width: 600px;
+        padding: 14px 15px;
+    }
+
+    .supplier_row,
+    .customer_row {
+        min-width: 700px;
+        padding: 14px 15px;
+    }
+
+    .purchase_row {
+        min-width: 950px;
+        padding: 14px 15px;
+    }
+
+    .sales_row {
+        min-width: 1200px;
+        padding: 14px 15px;
+    }
+
+    /* PURCHASE AND SALES ITEM ROWS */
+
+    .sales_item_row,
+    .purchase_item_row {
+        min-width: 600px;
+        padding: 14px 15px;
+    }
+
+    /* TABLE TEXT */
+
+    .header_row h3 {
+        font-size: 13px;
+    }
+
+    .product_row p {
+        font-size: 13px;
+    }
+
+    /* FORMS */
+
+    form {
+        width: 100%;
+    }
+
+    input {
+        font-size: 14px;
+    }
+
+    form button[type="submit"] {
+        font-size: 15px;
+    }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+    #right_box {
+        padding: 10px;
+    }
+
+    .page_title {
+        font-size: 20px;
+    }
+
+    .same {
+        flex: 1 1 75px;
+    }
+
+    .same a {
+        font-size: 12px;
+        padding: 9px 3px;
+    }
+
 }
