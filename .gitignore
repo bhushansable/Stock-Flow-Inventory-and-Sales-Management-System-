@@ -18,3 +18,5 @@ __pycache__/
 # Postman collections and test credentials
 .postman/
 postman/
+
+.env
